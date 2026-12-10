@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TradingClocks — Fibonacci Levels & Confluence</title>
+  <style>
+    :root {
+      --bg-main: #191919;
+      --bg-card: #202020;
+      --bg-card-hover: #252525;
+      --bg-subtle: #272727;
+      --bg-input: #161616;
+      --border-color: #2f2f2f;
+      --text-primary: #ebebeb;
+      --text-secondary: #9b9b9b;
+      --text-muted: #6e6e6e;
+      --title-red: #ff7369;
+      --green: #3fb950;
+      --green-glow: rgba(63, 185, 80, 0.3);
+      --amber: #e3b341;
+      --blue: #58a6ff;
+      --red: #f85149;
+      --fib-brown: #5c3a16;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Noto Kufi Arabic", "Segoe UI Arabic", Tahoma, sans-serif;
+      min-height: 100vh;
+      padding: 20px 24px 42px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .brand-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--title-red);
+      letter-spacing: -0.02em;
+    }
+
+    .clock-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+    }
+
+    .date-text {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .live-time {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .tz-pill {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .helper-note {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+      line-height: 1.6;
+    }
+
+    /* Cards & Panels */
+    .panel {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .panel-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn {
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background-color: #2f2f2f;
+    }
+
+    .btn-add {
+      background-color: rgba(88, 166, 255, 0.15);
+      color: var(--blue);
+      border-color: rgba(88, 166, 255, 0.35);
+      font-weight: 700;
+    }
+
+    .btn-add:hover {
+      background-color: rgba(88, 166, 255, 0.24);
+    }
+
+    /* Strategy Selector & Add Strategy */
+    .strategy-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .strategy-tabs {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .strat-tab {
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .strat-tab.active {
+      background-color: rgba(255, 115, 105, 0.14);
+      border-color: rgba(255, 115, 105, 0.5);
+      color: var(--text-primary);
+    }
+
+    .strat-del {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      cursor: pointer;
+      padding: 0 2px;
+      line-height: 1;
+      font-family: inherit;
+    }
+
+    .strat-del:hover {
+      color: var(--red);
+    }
+
+    .inline-form {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .input-field {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 7px 11px;
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .input-field:focus {
+      border-color: var(--blue);
+    }
+
+    .input-field::placeholder {
+      color: var(--text-muted);
+    }
+
+    .input-sm {
+      width: 115px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Manage Levels Strip */
+    .levels-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 12px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+
+    .level-chips {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .lvl-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--fib-brown);
+      color: #f6e7d4;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+    }
+
+    .lvl-chip button {
+      background: transparent;
+      border: none;
+      color: rgba(246, 231, 212, 0.7);
+      cursor: pointer;
+      font-size: 12px;
+      line-height: 1;
+      padding: 0;
+    }
+
+    .lvl-chip button:hover {
+      color: #ffffff;
+    }
+
+    /* Fibonacci Readings Matrix Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      background-color: var(--bg-input);
+    }
+
+    table.fib-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.fib-table th,
+    table.fib-table td {
+      border: 1px solid var(--border-color);
+      padding: 9px 10px;
+      text-align: center;
+      min-width: 110px;
+    }
+
+    table.fib-table th.row-head {
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+      font-weight: 700;
+      text-align: right;
+      min-width: 115px;
+      position: sticky;
+      right: 0;
+      z-index: 2;
+    }
+
+    table.fib-table th.fib-col-head {
+      background-color: var(--fib-brown);
+      color: #f7e8d6;
+      font-weight: 700;
+      direction: ltr;
+    }
+
+    .cell-input {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      color: var(--text-primary);
+      text-align: center;
+      font-size: 12.5px;
+      font-family: inherit;
+      font-variant-numeric: tabular-nums;
+      padding: 5px 6px;
+      outline: none;
+      direction: ltr;
+    }
+
+    .cell-input:focus {
+      background-color: var(--bg-card);
+      border-color: var(--blue);
+    }
+
+    .cell-input::placeholder {
+      color: #4f4f4f;
+    }
+
+    /* Repeated Prices & Interest Zone Engine */
+    .confluence-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .confluence-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sub-card {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .sub-card-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .repeat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .repeat-item {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .repeat-price {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--green);
+      direction: ltr;
+    }
+
+    .repeat-meta {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .hit-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(63, 185, 80, 0.15);
+      color: var(--green);
+      direction: ltr;
+    }
+
+    .focus-box {
+      background-color: var(--bg-card);
+      border: 1px solid rgba(255, 115, 105, 0.45);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .focus-price-big {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--title-red);
+      direction: ltr;
+      text-align: right;
+      margin: 6px 0;
+    }
+
+    .focus-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <h1 class="brand-title">Performance Breakdown — Fibonacci</h1>
+      <div class="clock-bar">
+        <span class="date-text" id="headerDate">—</span>
+        <span class="live-time" id="headerTime">—</span>
+        <span class="tz-pill" id="headerTz">LOCAL</span>
+      </div>
+    </header>
+
+    <p class="helper-note">
+      سجّل الأسعار أو النتائج لكل مستوى فيبوناتشي عبر الاستراتيجيات والقراءات، ثم أضف أو احذف أي مستوى بحرية. يكتشف الجدول تلقائياً <strong>الأسعار/الأرقام التي تكررت</strong> بين المستويات أو الاستراتيجيات ويحدد <strong>أقرب رقم تحت الاهتمام</strong> بناءً على السعر الحالي.
+    </p>
+
+    <!-- Strategy & Levels Controls -->
+    <section class="panel">
+      <div class="strategy-toolbar">
+        <div class="strategy-tabs" id="strategyTabs"></div>
+        <form class="inline-form" id="addStrategyForm">
+          <input
+            type="text"
+            class="input-field"
+            id="newStrategyInput"
+            placeholder="اسم استراتيجية جديدة..."
+            autocomplete="off"
+          />
+          <button type="submit" class="btn btn-add">+ استراتيجية</button>
+        </form>
+      </div>
+
+      <div class="levels-bar">
+        <div class="level-chips" id="levelChips"></div>
+        <form class="inline-form" id="addLevelForm">
+          <input
+            type="text"
+            class="input-field input-sm"
+            id="newLevelInput"
+            placeholder="مستوى (مثلاً 50)"
+            autocomplete="off"
+          />
+          <button type="submit" class="btn btn-add">+ مستوى</button>
+          <button type="button" class="btn" id="clearStrategyReadingsBtn" title="مسح قراءات الاستراتيجية الحالية">
+            ↺ مسح القراءات
+          </button>
+        </form>
+      </div>
+
+      <div class="table-wrap">
+        <table class="fib-table">
+          <thead>
+            <tr id="fibHeaderRow"></tr>
+          </thead>
+          <tbody id="fibBodyRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Repeated Numbers & Closest Interest Level -->
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title-group">
+          <span class="panel-title">الأسعار المتكررة وأقرب مستوى تحت الاهتمام</span>
+          <span class="pill" id="repeatedCountPill">0 أرقام مكررة</span>
+        </div>
+        <form class="inline-form" id="currentPriceForm">
+          <label for="currentPriceInput" style="font-size: 12px; color: var(--text-secondary);">السعر الحالي:</label>
+          <input
+            type="number"
+            step="any"
+            class="input-field input-sm"
+            id="currentPriceInput"
+            placeholder="مثلاً 5015"
+          />
+          <button type="submit" class="btn">تحديث</button>
+        </form>
+      </div>
+
+      <div class="confluence-grid">
+        <div class="sub-card">
+          <div class="sub-card-title">
+            <span>الأرقام / الأسعار المتكررة</span>
+            <span class="pill" id="allEntriesCountPill">0 قراءة</span>
+          </div>
+          <div class="repeat-list" id="repeatedList"></div>
+        </div>
+
+        <div class="sub-card">
+          <div class="sub-card-title">
+            <span>أقرب رقم تحت الاهتمام</span>
+            <span class="pill" id="closestModePill">حسب القرب</span>
+          </div>
+          <div class="focus-box" id="closestInterestBox"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_FIB_KEY = "tc_fib_confluence_v1";
+
+    const DEFAULT_STATE = {
+      currentPrice: "",
+      activeStrategyId: "strat-1",
+      levels: ["50", "66", "78", "88", "100"],
+      strategies: [
+        {
+          id: "strat-1",
+          name: "الاستراتيجية 1",
+          readings: {
+            r1: { "50": "", "66": "5000", "78": "", "88": "", "100": "" },
+            r2: { "50": "", "66": "", "78": "", "88": "", "100": "" },
+            r3: { "50": "", "66": "", "78": "", "88": "", "100": "" }
+          }
+        },
+        {
+          id: "strat-2",
+          name: "الاستراتيجية 2",
+          readings: {
+            r1: { "50": "5000", "66": "", "78": "", "88": "", "100": "" },
+            r2: { "50": "", "66": "", "78": "", "88": "", "100": "" },
+            r3: { "50": "", "66": "", "78": "", "88": "", "100": "" }
+          }
+        }
+      ]
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_FIB_KEY);
+        if (!raw) return structuredCloneSafe(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.levels) || !Array.isArray(parsed.strategies) || !parsed.strategies.length) {
+          return structuredCloneSafe(DEFAULT_STATE);
+        }
+        return parsed;
+      } catch {
+        return structuredCloneSafe(DEFAULT_STATE);
+      }
+    }
+
+    function structuredCloneSafe(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_FIB_KEY, JSON.stringify(state));
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function format12h(date, withSeconds = false) {
+      return date.toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit",
+        second: withSeconds ? "2-digit" : undefined,
+        hour12: true
+      });
+    }
+
+    function getLocalTzShort() {
+      try {
+        const parts = Intl.DateTimeFormat("en-US", { timeZoneName: "short" }).formatToParts(new Date());
+        const tzPart = parts.find(p => p.type === "timeZoneName");
+        return tzPart ? tzPart.value : "LOCAL";
+      } catch {
+        return "LOCAL";
+      }
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("headerDate").textContent = now.toLocaleDateString("en-US", {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        year: "numeric"
+      });
+      document.getElementById("headerTime").textContent = format12h(now, true);
+      document.getElementById("headerTz").textContent = getLocalTzShort();
+    }
+
+    function getActiveStrategy() {
+      let strat = state.strategies.find(s => s.id === state.activeStrategyId);
+      if (!strat && state.strategies.length) {
+        strat = state.strategies[0];
+        state.activeStrategyId = strat.id;
+      }
+      return strat;
+    }
+
+    function renderStrategyTabs() {
+      const container = document.getElementById("strategyTabs");
+      const active = getActiveStrategy();
+
+      container.innerHTML = state.strategies.map(s => {
+        const isActive = active && s.id === active.id;
+        const delBtn = state.strategies.length > 1
+          ? `<button type="button" class="strat-del" onclick="event.stopPropagation(); deleteStrategy('${s.id}')" title="حذف الاستراتيجية">✕</button>`
+          : "";
+        return `
+          <button type="button" class="strat-tab ${isActive ? "active" : ""}" onclick="selectStrategy('${s.id}')">
+            <span>${escapeHtml(s.name)}</span>
+            ${delBtn}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderLevelChips() {
+      const container = document.getElementById("levelChips");
+      if (!state.levels.length) {
+        container.innerHTML = `<span style="font-size: 12px; color: var(--text-muted);">لا توجد مستويات — أضف مستوى جديد.</span>`;
+        return;
+      }
+
+      container.innerHTML = state.levels.map(lvl => `
+        <span class="lvl-chip">
+          <span>${escapeHtml(lvl)}</span>
+          <button type="button" onclick="deleteLevel('${escapeHtml(lvl)}')" title="حذف المستوى">✕</button>
+        </span>
+      `).join("");
+    }
+
+    function renderMatrixTable() {
+      const strat = getActiveStrategy();
+      const headerRow = document.getElementById("fibHeaderRow");
+      const bodyRows = document.getElementById("fibBodyRows");
+
+      if (!strat) return;
+
+      headerRow.innerHTML = `
+        <th class="row-head">المستوى</th>
+        ${state.levels.map(lvl => `<th class="fib-col-head">${escapeHtml(lvl)}</th>`).join("")}
+      `;
+
+      const readingLabels = [
+        { key: "r1", label: "القراءة 1" },
+        { key: "r2", label: "القراءة 2" },
+        { key: "r3", label: "القراءة 3" }
+      ];
+
+      bodyRows.innerHTML = readingLabels.map(r => {
+        const rowMap = (strat.readings && strat.readings[r.key]) || {};
+        return `
+          <tr>
+            <th class="row-head">${r.label}</th>
+            ${state.levels.map(lvl => {
+              const val = rowMap[lvl] !== undefined ? rowMap[lvl] : "";
+              return `
+                <td>
+                  <input
+                    type="text"
+                    class="cell-input"
+                    value="${escapeHtml(val)}"
+                    placeholder="—"
+                    oninput="onCellChange('${r.key}', '${escapeHtml(lvl)}', this.value)"
+                  />
+                </td>
+              `;
+            }).join("")}
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function normalizeNumericToken(raw) {
+      const cleaned = String(raw || "").trim().replace(/,/g, "");
+      if (!cleaned) return null;
+      const num = Number(cleaned);
+      return Number.isFinite(num) ? num : null;
+    }
+
+    function computeConfluence() {
+      const allEntries = [];
+      let numericCount = 0;
+
+      for (const strat of state.strategies) {
+        for (const rKey of ["r1", "r2", "r3"]) {
+          const rLabel = rKey === "r1" ? "قراءة 1" : rKey === "r2" ? "قراءة 2" : "قراءة 3";
+          const rowObj = (strat.readings && strat.readings[rKey]) || {};
+          for (const lvl of state.levels) {
+            const rawVal = String(rowObj[lvl] || "").trim();
+            if (!rawVal) continue;
+            const num = normalizeNumericToken(rawVal);
+            if (num !== null) numericCount++;
+            allEntries.push({
+              raw: rawVal,
+              num,
+              key: num !== null ? String(num) : rawVal.toLowerCase(),
+              strategyName: strat.name,
+              level: lvl,
+              readingLabel: rLabel
+            });
+          }
+        }
+      }
+
+      document.getElementById("allEntriesCountPill").textContent = `${allEntries.length} قراءة مسجلة`;
+
+      const groupsMap = new Map();
+      for (const entry of allEntries) {
+        if (!groupsMap.has(entry.key)) {
+          groupsMap.set(entry.key, {
+            key: entry.key,
+            displayLabel: entry.num !== null ? entry.num : entry.raw,
+            num: entry.num,
+            items: []
+          });
+        }
+        groupsMap.get(entry.key).items.push(entry);
+      }
+
+      const repeatedGroups = Array.from(groupsMap.values())
+        .filter(g => g.items.length >= 2)
+        .sort((a, b) => b.items.length - a.items.length);
+
+      document.getElementById("repeatedCountPill").textContent = `${repeatedGroups.length} أرقام مكررة`;
+
+      const repeatListEl = document.getElementById("repeatedList");
+      if (!repeatedGroups.length) {
+        repeatListEl.innerHTML = `
+          <div style="font-size: 12px; color: var(--text-muted); padding: 8px 4px; line-height: 1.6;">
+            لا توجد أرقام متكررة بعد. جرّب إدخال نفس السعر (مثل <strong>5000</strong>) في مستويين أو استراتيجيتين ليظهر هنا تلقائياً.
+          </div>
+        `;
+      } else {
+        repeatListEl.innerHTML = repeatedGroups.map(g => {
+          const refs = g.items
+            .map(it => `${escapeHtml(it.strategyName)} · فـيبو ${escapeHtml(it.level)} (${it.readingLabel})`)
+            .join(" — ");
+          return `
+            <div class="repeat-item">
+              <div>
+                <div class="repeat-price">${escapeHtml(String(g.displayLabel))}</div>
+                <div class="repeat-meta">${refs}</div>
+              </div>
+              <span class="hit-badge">تكرر ${g.items.length} مرات</span>
+            </div>
+          `;
+        }).join("");
+      }
+
+      renderClosestInterest(repeatedGroups, allEntries);
+    }
+
+    function renderClosestInterest(repeatedGroups, allEntries) {
+      const box = document.getElementById("closestInterestBox");
+      const refPrice = normalizeNumericToken(state.currentPrice);
+
+      const candidates = repeatedGroups.filter(g => g.num !== null);
+      const fallbackNumerics = allEntries
+        .filter(e => e.num !== null)
+        .map(e => ({
+          displayLabel: e.num,
+          num: e.num,
+          items: [e],
+          isFallback: true
+        }));
+
+      const pool = candidates.length ? candidates : fallbackNumerics;
+
+      if (!pool.length) {
+        box.innerHTML = `
+          <div class="focus-desc">
+            أدخل أرقاماً أو أسعاراً في الجدول لحساب <strong>أقرب رقم تحت الاهتمام</strong>.
+          </div>
+        `;
+        return;
+      }
+
+      let best = pool[0];
+      if (refPrice !== null) {
+        best = pool.reduce((closest, curr) => {
+          const dCurr = Math.abs(curr.num - refPrice);
+          const dClosest = Math.abs(closest.num - refPrice);
+          if (dCurr !== dClosest) return dCurr < dClosest ? curr : closest;
+          return curr.items.length > closest.items.length ? curr : closest;
+        }, pool[0]);
+      } else {
+        best = pool.reduce((top, curr) => (curr.items.length > top.items.length ? curr : top), pool[0]);
+      }
+
+      const diffText = refPrice !== null
+        ? `الفرق عن السعر الحالي (${refPrice}): <strong>${Math.abs(best.num - refPrice).toFixed(2).replace(/\.00$/, "")}</strong>`
+        : "أدخل السعر الحالي بالأعلى لقياس القرب الفعلي بدقة";
+
+      const sourceNote = best.isFallback
+        ? "مبني على أقرب رقم مسجل (لا يوجد تكرار بعد)."
+        : `تكرر في ${best.items.length} مواضع: ${best.items.map(i => `${escapeHtml(i.strategyName)} [مستوى ${escapeHtml(i.level)}]`).join(" ، ")}`;
+
+      box.innerHTML = `
+        <div style="font-size: 11.5px; color: var(--text-secondary);">المستوى المقترح للمراقبة</div>
+        <div class="focus-price-big">${escapeHtml(String(best.displayLabel))}</div>
+        <div class="focus-desc" style="margin-bottom: 6px;">${diffText}</div>
+        <div class="focus-desc">${sourceNote}</div>
+      `;
+    }
+
+    function selectStrategy(id) {
+      state.activeStrategyId = id;
+      saveState();
+      renderStrategyTabs();
+      renderMatrixTable();
+    }
+
+    function deleteStrategy(id) {
+      if (state.strategies.length <= 1) return;
+      state.strategies = state.strategies.filter(s => s.id !== id);
+      if (state.activeStrategyId === id) {
+        state.activeStrategyId = state.strategies[0].id;
+      }
+      saveState();
+      renderStrategyTabs();
+      renderMatrixTable();
+      computeConfluence();
+    }
+
+    function deleteLevel(lvl) {
+      state.levels = state.levels.filter(l => l !== lvl);
+      for (const s of state.strategies) {
+        for (const rKey of ["r1", "r2", "r3"]) {
+          if (s.readings && s.readings[rKey]) {
+            delete s.readings[rKey][lvl];
+          }
+        }
+      }
+      saveState();
+      renderLevelChips();
+      renderMatrixTable();
+      computeConfluence();
+    }
+
+    function onCellChange(rKey, lvl, value) {
+      const strat = getActiveStrategy();
+      if (!strat) return;
+      if (!strat.readings) strat.readings = { r1: {}, r2: {}, r3: {} };
+      if (!strat.readings[rKey]) strat.readings[rKey] = {};
+      strat.readings[rKey][lvl] = value;
+      saveState();
+      computeConfluence();
+    }
+
+    document.getElementById("addStrategyForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const input = document.getElementById("newStrategyInput");
+      const name = input.value.trim();
+      if (!name) return;
+
+      const newId = `strat-${Date.now()}`;
+      const emptyRow = () => Object.fromEntries(state.levels.map(l => [l, ""]));
+      state.strategies.push({
+        id: newId,
+        name,
+        readings: { r1: emptyRow(), r2: emptyRow(), r3: emptyRow() }
+      });
+      state.activeStrategyId = newId;
+      input.value = "";
+      saveState();
+      renderStrategyTabs();
+      renderMatrixTable();
+      computeConfluence();
+    });
+
+    document.getElementById("addLevelForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const input = document.getElementById("newLevelInput");
+      const lvl = input.value.trim();
+      if (!lvl || state.levels.includes(lvl)) return;
+
+      state.levels.push(lvl);
+      for (const s of state.strategies) {
+        for (const rKey of ["r1", "r2", "r3"]) {
+          if (!s.readings[rKey]) s.readings[rKey] = {};
+          s.readings[rKey][lvl] = "";
+        }
+      }
+      input.value = "";
+      saveState();
+      renderLevelChips();
+      renderMatrixTable();
+      computeConfluence();
+    });
+
+    document.getElementById("clearStrategyReadingsBtn").addEventListener("click", () => {
+      const strat = getActiveStrategy();
+      if (!strat) return;
+      const emptyRow = () => Object.fromEntries(state.levels.map(l => [l, ""]));
+      strat.readings = { r1: emptyRow(), r2: emptyRow(), r3: emptyRow() };
+      saveState();
+      renderMatrixTable();
+      computeConfluence();
+    });
+
+    document.getElementById("currentPriceForm").addEventListener("submit", e => {
+      e.preventDefault();
+      state.currentPrice = document.getElementById("currentPriceInput").value.trim();
+      saveState();
+      computeConfluence();
+    });
+
+    document.getElementById("currentPriceInput").value = state.currentPrice || "";
+
+    updateClock();
+    setInterval(updateClock, 1000);
+    renderStrategyTabs();
+    renderLevelChips();
+    renderMatrixTable();
+    computeConfluence();
+  </script>
+</body>
+</html>
